@@ -1,0 +1,46 @@
+CREATE DATABASE ArticlePlatform;
+USE ArticlePlatform;
+
+-- 1. User Management
+CREATE TABLE users (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('Admin', 'Author', 'Reader') DEFAULT 'Reader',
+    bio TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. Categories
+CREATE TABLE categories (
+    category_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(50) UNIQUE NOT NULL
+);
+
+-- 3. Articles (Content)
+CREATE TABLE articles (
+    article_id INT PRIMARY KEY AUTO_INCREMENT,
+    author_id INT,
+    category_id INT,
+    title VARCHAR(255) NOT NULL,
+    content LONGTEXT NOT NULL, -- Supports Markdown
+    status ENUM('Draft', 'Published') DEFAULT 'Draft',
+    views INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (author_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES categories(category_id)
+);
+
+-- 4. Engagement (Likes/Claps)
+CREATE TABLE likes (
+    like_id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    article_id INT,
+    UNIQUE(user_id, article_id), -- Prevents multiple likes from same person
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (article_id) REFERENCES articles(article_id) ON DELETE CASCADE
+);
+
+-- Initial Data
+INSERT INTO categories (name) VALUES ('Technology'), ('Health'), ('Business'), ('Lifestyle');
